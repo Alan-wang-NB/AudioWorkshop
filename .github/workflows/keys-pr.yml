@@ -1,0 +1,96 @@
+name: KGG public key submissions
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "keys/inbox/**"
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: kgg-keys-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate key-only submission (trusted base code, no PR code)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python - <<'PY'
+          import base64, json, os, re, subprocess, sys, tempfile
+          from pathlib import Path
+          sys.path.insert(0, "keys/tools")
+          from validate_submission import validate_file
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          pr = os.environ["PR"]
+          head = os.environ["HEAD_SHA"]
+          raw = subprocess.check_output(
+              ["gh", "api", f"/repos/{repo}/pulls/{pr}/files?per_page=100"], text=True)
+          files = json.loads(raw)
+          if not files or len(files) > 5:
+              print(f"reject: expected 1..5 changed files, got {len(files)}")
+              sys.exit(1)
+          for item in files:
+              name = item.get("filename", "")
+              status = item.get("status", "")
+              print("changed:", status, name)
+              if status != "added" or not re.fullmatch(r"keys/inbox/[A-Za-z0-9._-]+\.json", name):
+                  print("reject: submissions may only ADD keys/inbox/<name>.json files")
+                  sys.exit(1)
+              content_doc = json.loads(subprocess.check_output(
+                  ["gh", "api", f"/repos/{repo}/contents/{name}?ref={head}"], text=True))
+              blob = base64.b64decode(content_doc["content"])
+              if not 0 < len(blob) <= 256 * 1024:
+                  print("reject: submission size out of range")
+                  sys.exit(1)
+              with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
+                  f.write(blob)
+                  tmp = Path(f.name)
+              try:
+                  clean = validate_file(tmp)
+              finally:
+                  tmp.unlink(missing_ok=True)
+              print(f"accepted shard {name}: {len(clean)} keys")
+          PY
+
+      - name: Merge validated key-only PR
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr merge "$PR" --merge; then
+            gh pr comment "$PR" --body "✅ 公共密钥分片校验通过，已自动合并。其他客户端下次更新网络密钥时即可获取。" || true
+            # Pushes made by GITHUB_TOKEN do not trigger other push workflows; dispatch publish explicitly.
+            gh workflow run keys-publish.yml --ref main || echo "::warning::Could not dispatch keys-publish.yml; the next inbox push or manual workflow_dispatch will publish it."
+          else
+            echo "::warning::Validation passed, but the PR could not be auto-merged by GITHUB_TOKEN (branch protection or merge conflict). A maintainer can merge it."
+            gh pr comment "$PR" --body "✅ 公共密钥分片校验通过；仓库保护规则要求维护者手动合并，合并后所有客户端即可更新。" || true
+          fi
+
+      - name: Comment on invalid submission
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --body "❌ 自动校验未通过。公共提交只接受在 \`keys/inbox/\` 下新增的 JSON 分片（1 到 5 个文件，每个不超过 256 KB），且每条 audio hash 必须是 32 位十六进制、ekey 必须能解出主密钥。不要同时修改代码、工作流或其他路径。请修正后重新提交。" || true

@@ -1,0 +1,45 @@
+name: Publish KGG public key library
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "keys/inbox/**"
+      - "keys/seed.json"
+      - "keys/tools/aggregate.py"
+      - "keys/tools/validate_submission.py"
+      - ".github/workflows/keys-publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kgg-keys-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Aggregate inbox shards into the public key library
+        run: python keys/tools/aggregate.py
+
+      - name: Commit generated library and manifest
+        run: |
+          if [ -n "$(git status --porcelain -- keys/kugou-keys.json keys/latest.json)" ]; then
+            git config user.name "audio-workshop-key-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add keys/kugou-keys.json keys/latest.json
+            git commit -m "keys: publish aggregated KGG key library"
+            git push
+          else
+            echo "Key library already up to date."
+          fi
