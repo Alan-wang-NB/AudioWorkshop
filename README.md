@@ -34,7 +34,7 @@ Windows 本地音频批量转换工具。支持 MP3、FLAC、WAV、M4A、OGG、O
 
 `keys/` 是公开的酷狗 `.kgg` ekey 密钥分片仓库。完整版客户端启动时会自动扫描本机酷狗数据库并把新密钥合并到本机 `data/ekeys.json`，也可以匿名从 `keys/latest.json`、`keys/kugou-keys.json` 拉取公共库更新。
 
-安装了 1.0.0.14 及以上完整版的用户，可以在「偏好设置 → 加密音乐密钥库」里点“上传新密钥到公共库”。客户端只生成 `keys/inbox/aw-<设备>-<时间>.json` 分片并打开 GitHub 新建文件页，由上传者登录自己的 GitHub 账号确认提交；仓库内不存放任何 Token。`keys-pr.yml` 只校验并自动合并纯密钥分片 PR，`keys-publish.yml` 负责汇总成客户端读取的最终库。规则和文件说明见 [keys/README.md](keys/README.md)。
+安装了 1.0.0.14 及以上完整版的用户，可以在「偏好设置 → 加密音乐密钥库」里点“上传新密钥到公共库”。客户端只生成 `keys/inbox/aw-<设备>-<时间>.json` 分片并打开 GitHub 新建文件页，由上传者登录自己的 GitHub 账号确认提交；仓库内不存放任何 Token。`keys-pr.yml` 用只读 Token 校验纯密钥分片 PR，校验通过后由维护者合并；合并后 `keys-publish.yml` 自动汇总成客户端读取的最终库。规则和文件说明见 [keys/README.md](keys/README.md)。
 
 ## 隐私
 

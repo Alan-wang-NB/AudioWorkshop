@@ -27,8 +27,8 @@ https://raw.githubusercontent.com/Alan-wang-NB/AudioWorkshop/main/keys/kugou-key
 安装音频工坊的 1.0.0.14 及以上版本，在「偏好设置 → 加密音乐密钥库」点“上传新密钥到公共库”。软件只提交本机新发现、公共库里还没有的密钥，并打开 GitHub 新建文件页；确认后会创建一个只含 `keys/inbox/aw-<device>-<time>.json` 的 PR。
 
 - 上传者只需登录自己的 GitHub 账号，客户端内不保存任何 GitHub Token。
-- `keys-pr.yml` 在受信任的 base 分支代码上校验 PR：只允许**新增** `keys/inbox/*.json`，拒绝任何代码、工作流或其他路径改动，不执行 PR 中的代码。
-- 校验通过后尝试自动合并；若分支保护要求人工审核，维护者合并即可。
+- `keys-pr.yml` 在受信任的 base 分支代码上校验 PR：只允许**新增** `keys/inbox/*.json`，拒绝任何代码、工作流或其他路径改动，不执行 PR 中的代码。工作流使用只读的 `pull_request` 事件；首次贡献者提交 PR 时，GitHub 可能要求维护者先批准运行工作流。
+- 校验通过后由维护者在 GitHub 上合并（公共只读 Token 不具备写权限）。
 - 合并进 `main` 后，`keys-publish.yml` 自动汇总并更新 `kugou-keys.json` 与 `latest.json`，所有客户端下次“更新网络密钥”或下次启动时即可拿到。
 
 ## 合并规则
