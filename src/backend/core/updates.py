@@ -86,9 +86,10 @@ class Updater:
         with fetch(MANIFEST, 12) as r:
             info = parse_manifest(r.read(65537), self.variant)
         available = version_tuple(info["version"]) > version_tuple(self.current)
+        ahead = version_tuple(info["version"]) < version_tuple(self.current)
         if available:
             self.offer = info
-        return dict(info, available=available, current=self.current, variant=self.variant)
+        return dict(info, available=available, ahead=ahead, current=self.current, variant=self.variant)
 
     def download(self, version):
         item = self.offer

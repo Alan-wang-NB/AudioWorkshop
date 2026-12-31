@@ -35,10 +35,14 @@ class UpdatesTest(unittest.TestCase):
             return self.u.handle("download", {"version": self.doc["version"]})
 
     def test_version(self):
-        self.assertTrue(self.check()["available"])
+        r = self.check()
+        self.assertTrue(r["available"])
+        self.assertFalse(r["ahead"])
         for v in ["1.0.0.13", "1.0.1.0"]:
             self.u.current = v
-            self.assertFalse(self.check()["available"])
+            r = self.check()
+            self.assertFalse(r["available"])
+            self.assertEqual(r["ahead"], v == "1.0.1.0")
             self.assertIn("error", self.download(self.body))
 
     def test_verified_download(self):

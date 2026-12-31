@@ -479,7 +479,11 @@
       try{
         const data=await post('update/check');
         if(!data.available) {
-          status('已是最新版本','当前 v'+data.current+'  ·  GitHub 正式版 v'+data.version,'good');
+          if (data.ahead) {
+            status('本地版本较新','当前 v'+data.current+'  ·  GitHub 正式版 v'+data.version+'（本地高于正式版）','good');
+          } else {
+            status('已是最新版本','当前 v'+data.current+'  ·  GitHub 正式版 v'+data.version,'good');
+          }
           return;
         }
         offer=data;
