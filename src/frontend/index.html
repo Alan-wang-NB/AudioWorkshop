@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音频工坊</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <path id="wave" d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/>
+  <path id="convert" d="M3 8h17m-5-5 5 5-5 5M21 16H4m5 5-5-5 3-3"/>
+  <path id="queue" d="M9 6h12M9 12h12M9 18h12M3 6h.6M3 12h.6M3 18h.6"/>
+  <path id="note" d="M8 17V5l12-2v12M8 9l12-2M8 17a3 2.6 0 1 1-6 0 3 2.6 0 0 1 6 0m12-2a3 2.6 0 1 1-6 0 3 2.6 0 1 1 6 0"/>
+  <path id="gear" d="M9.6 3a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1l.5 1.8 2 .95 1.8-.55a1 1 0 0 1 1.2.5l1.5 2.6a1 1 0 0 1-.2 1.2l-1.4 1.4v2.2l1.4 1.4a1 1 0 0 1 .2 1.2l-1.5 2.6a1 1 0 0 1-1.2.5l-1.8-.55-2 .95-.5 1.8a1 1 0 0 1-1 1h-2.8a1 1 0 0 1-1-1l-.5-1.8-2-.95-1.8.55a1 1 0 0 1-1.2-.5l-1.5-2.6a1 1 0 0 1 .2-1.2l1.4-1.4v-2.2L2.8 9.5a1 1 0 0 1-.2-1.2l1.5-2.6a1 1 0 0 1 1.2-.5l1.8.55 2-.95zM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0"/>
+  <path id="info" d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.3"/>
+  <path id="sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+  <path id="moon" d="M21 13A9 9 0 0 1 11 3a9.4 9.4 0 1 0 10 10Z"/>
+  <path id="folder" d="M2 7V5a1 1 0 0 1 1-1h6l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/>
+  <path id="plus" d="M12 4v16M4 12h16"/>
+  <path id="close" d="m6 6 12 12M6 18 18 6"/>
+  <path id="play" d="M6 4.8a1 1 0 0 1 1.5-.9l12 7.2a1 1 0 0 1 0 1.8l-12 7.2a1 1 0 0 1-1.5-.9Z" fill="currentColor"/>
+  <path id="tune" d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0m6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/>
+  <path id="check" d="m5 12 5 5L20 7"/>
+  <path id="refresh" d="M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5M3 13a9 9 0 0 0 15 6l3-3m0 5v-5h-5"/>
+  <path id="download" d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+  <path id="down" d="m6 9 6 6 6-6"/>
+</defs></svg>
+<aside>
+  <div class="brand"><span class="logo"><i data-icon="wave"></i></span><b>音频工坊</b></div>
+  <nav>
+    <button class="tab active" data-page="convert"><i data-icon="convert"></i><span>音频转换</span></button>
+    <button class="tab" data-page="queue"><i data-icon="queue"></i><span>任务队列</span><b id="badge" hidden></b></button>
+    <button class="tab" data-page="qishui" hidden><i data-icon="note"></i><span>汽水音乐</span></button>
+    <div class="grow"></div>
+    <button class="tab" data-page="settings"><i data-icon="gear"></i><span>偏好设置</span></button>
+    <button class="tab" data-page="about"><i data-icon="info"></i><span>关于</span><small id="verLabel"></small></button>
+  </nav>
+</aside>
+<main>
+<header>
+  <h1 id="pageTitle">音频转换</h1>
+  <div class="grow"></div>
+  <span id="stEngine" role="status">正在连接引擎</span>
+  <button id="theme" class="icon-btn" aria-label="切换主题"><i data-icon="sun"></i></button>
+</header>
+<section class="page active" id="page-convert">
+  <article class="files card">
+    <div class="bar">
+      <h2><i data-icon="wave"></i>音频文件</h2>
+      <span class="grow"></span>
+      <button id="allFormats" class="quiet"><i data-icon="info"></i>支持格式</button>
+      <button id="addMore" class="soft" hidden><i data-icon="plus"></i>添加文件</button>
+    </div>
+    <button id="dropzone" title="选择音频文件 (Ctrl+O)">
+      <svg class="art" viewBox="0 0 400 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="bars"><stop stop-color="#568bff" stop-opacity="0"/><stop offset=".35" stop-color="#649aff"/><stop offset=".65" stop-color="#9d85ff"/><stop offset="1" stop-color="#a38cff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="sleeve" x1="0" x2=".95" y2="1"><stop stop-color="#89d3ff"/><stop offset=".32" stop-color="#569aff"/><stop offset=".65" stop-color="#546cf9"/><stop offset="1" stop-color="#9155f6"/></linearGradient>
+          <linearGradient id="vinyl" x1=".05" x2="1" y2=".7"><stop stop-color="#596293"/><stop offset=".38" stop-color="#171d42"/><stop offset=".65" stop-color="#495077"/><stop offset="1" stop-color="#121735"/></linearGradient>
+          <linearGradient id="edge" x2=".6" y2="1"><stop stop-color="#e3f7ff"/><stop offset="1" stop-color="#b0a5ff" stop-opacity=".28"/></linearGradient>
+          <clipPath id="cover"><rect width="112" height="112" rx="22"/></clipPath>
+        </defs>
+        <path id="soundbars" stroke="url(#bars)" stroke-width="3.5" stroke-linecap="round" opacity=".68"/>
+        <g transform="translate(229 92)" stroke="#8990c9">
+          <circle r="58" fill="url(#vinyl)" stroke-width="1.3"/>
+          <g fill="none" opacity=".26" stroke-width=".8"><circle r="54"/><circle r="51"/><circle r="48"/><circle r="45"/><circle r="42"/><circle r="39"/><circle r="36"/><circle r="33"/><circle r="30"/><circle r="27"/></g>
+          <circle r="20" fill="url(#sleeve)" stroke="#a1baff"/><circle r="5" fill="#22294b"/>
+        </g>
+        <g transform="translate(117 33) rotate(-10 56 56)">
+          <rect y="4" width="112" height="112" rx="22" fill="#443ddd"/>
+          <rect width="112" height="112" rx="22" fill="url(#sleeve)"/>
+          <g clip-path="url(#cover)" fill="white">
+            <path d="M-5 55Q27 95 73 61T120 46V121H-5" opacity=".12"/>
+            <path d="M-5 83Q28 61 66 90T120 95V115H-5" opacity=".14"/>
+            <path d="M-5 74Q31 97 72 64T120 49" fill="none" stroke="#fff" opacity=".18"/>
+          </g>
+          <rect width="112" height="112" rx="22" fill="none" stroke="url(#edge)" stroke-width="1.8"/>
+          <path fill="white" fill-rule="evenodd" d="M43 35q0-4 4-5l32-4q5-.5 5 4v41c0 12-23 15-23 3q0-10 16-10V42l-27 4v30c0 12-24 15-24 3q0-10 17-10z"/>
+        </g>
+        <path fill="#86adff" d="M94 30q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M278 134q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8"/>
+        <circle cx="288" cy="49" r="3" fill="#b292ff"/><circle cx="104" cy="141" r="2.5" fill="#749fff"/>
+      </svg>
+      <strong>拖放音频文件到这里</strong>
+      <span class="hint">支持 MP3、WAV、FLAC、M4A 等格式</span>
+      <span class="pick"><i data-icon="plus"></i>选择文件</span>
+      <span class="shortcut">可批量添加 <kbd>Ctrl</kbd> + <kbd>O</kbd></span>
+    </button>
+    <div id="fileList" class="list grow" hidden></div>
+    <div class="bar foot" id="fileFoot" hidden><span id="fileStats" class="hint grow"></span><button id="btnClear" class="quiet">清空列表</button></div>
+    <div id="importHint" class="hint" role="status" hidden></div>
+  </article>
+  <article class="card output">
+    <h2><i data-icon="tune"></i>输出设置</h2>
+    <div><div class="label">输出格式</div><div id="formats" role="group" aria-label="输出格式"></div></div>
+    <div><label for="selFormat" id="quality">音质</label><div class="select"><select id="selFormat"></select></div></div>
+    <div><label for="inpOutDir">保存位置</label>
+      <div class="directory"><input id="inpOutDir" spellcheck="false"><button class="icon-btn" id="btnBrowse" title="选择输出文件夹"><i data-icon="folder"></i></button></div>
+    </div>
+    <div class="actions">
+      <div class="bar"><button class="quiet" id="advanced"><i data-icon="gear"></i>编码设置</button><span class="grow"></span><button class="quiet" id="showDir">打开目录</button></div>
+      <button class="primary" id="btnStart" disabled><i data-icon="play"></i><span>开始转换</span></button>
+    </div>
+  </article>
+</section>
+<section class="page" id="page-queue">
+  <article class="card">
+    <div class="bar wrap">
+      <div class="filters" id="filters">
+        <button data-filter="all" class="active">全部</button>
+        <button data-filter="active">进行中</button>
+        <button data-filter="done">已完成</button>
+        <button data-filter="failed">失败</button>
+      </div>
+      <span class="grow"></span>
+      <button id="btnCancelAll" disabled>全部取消</button>
+      <button id="btnClearDone" disabled>清理已结束</button>
+    </div>
+    <div class="table-wrap grow">
+      <table>
+        <thead><tr><th>文件名</th><th>进度</th><th>状态</th><th>耗时</th><th>操作</th></tr></thead>
+        <tbody id="qBody"></tbody>
+      </table>
+      <div id="qEmpty" class="empty"><i data-icon="queue"></i><span>暂无转换任务</span><button id="toConvert" class="soft">去添加文件</button></div>
+    </div>
+    <div class="hint" id="qStats"></div>
+  </article>
+</section>
+<section class="page" id="page-qishui">
+  <article class="card">
+    <h2><i data-icon="note"></i>分享链接</h2>
+    <input id="qsUrl" placeholder="粘贴汽水音乐分享链接或 M4A 音频直链" aria-label="分享链接">
+    <div class="hint">在汽水音乐中选择「分享」和「复制链接」。请仅处理已获授权的音频。</div>
+    <div class="bar wrap">
+      <label for="qsFormat">输出格式</label><select id="qsFormat"></select>
+      <div class="grow hint" id="qsHint" role="status"></div>
+      <button class="primary" id="btnQsRun">解析并下载</button>
+    </div>
+  </article>
+  <article class="card grow"><h2>本次记录</h2><div class="list grow" id="qsResult"><div class="empty">暂无下载记录</div></div></article>
+</section>
+<section class="page" id="page-settings">
+  <form id="prefs">
+    <article class="card">
+      <h2><i data-icon="folder"></i>转换偏好</h2>
+      <label>默认输出格式<select id="setFormat"></select></label>
+      <div><label for="setOutDir">默认保存位置</label>
+        <div class="directory"><input id="setOutDir" spellcheck="false"><button type="button" class="icon-btn" id="setBrowse" title="选择默认文件夹"><i data-icon="folder"></i></button></div>
+      </div>
+      <label>同时转换的文件数<input type="number" id="setConc" min="1" max="32" required></label>
+      <div class="hint">可设置 1 至 32 个。电脑运行较慢时，可以调低并发数。</div>
+    </article>
+    <article class="card">
+      <h2><i data-icon="tune"></i>编码设置</h2>
+      <label>元数据<select id="setMeta"><option value="1">保留标题、艺术家和专辑</option><option value="0">全部清除</option></select></label>
+      <label>音量归一化<select id="setNorm"><option value="0">关闭</option><option value="1">开启（-16 LUFS）</option></select></label>
+      <label>声道<select id="setCh"><option value="-1">跟随源文件</option><option value="1">单声道</option><option value="2">立体声</option></select></label>
+      <label>WAV 位深<select id="setDepth"><option value="s16le">16 bit</option><option value="s24le">24 bit</option><option value="s32le">32 bit</option><option value="f32le">32 bit float</option></select></label>
+      <label>采样率（MP3 / WAV）<select id="setRate"><option value="source">跟随源文件</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option><option value="96000">WAV 96 kHz / MP3 48 kHz</option></select></label>
+    </article>
+    <div class="bar"><button type="button" id="prefsBack">返回转换</button><div class="grow"></div><button class="primary" id="btnSaveSettings">保存设置</button></div>
+  </form>
+</section>
+<section class="page" id="page-about">
+  <article class="card update-card">
+    <div class="bar wrap">
+      <span class="logo"><i data-icon="wave"></i></span>
+      <div class="grow"><h2>音频工坊</h2><div class="hint">当前版本 <span id="abVer"></span></div></div>
+      <button id="checkUpdate" class="primary" disabled><i data-icon="refresh"></i><span>检查更新</span></button>
+    </div>
+    <div id="updatePanel">
+      <div class="bar wrap">
+        <div class="grow"><strong id="updateTitle" role="status">从 GitHub 获取正式版本</strong>
+          <div class="hint" id="updateMessage">手动检查，下载后由你选择安装时间。</div></div>
+        <button id="downloadUpdate" class="primary" hidden><i data-icon="download"></i><span>下载更新</span></button>
+        <button id="revealUpdate" class="soft" hidden><i data-icon="folder"></i>打开文件位置</button>
+      </div>
+      <progress id="updateProgress" aria-label="更新下载进度" hidden></progress>
+      <div id="updateNotes" hidden></div>
+    </div>
+    <div class="bar wrap"><span class="hint">更新来源</span><span id="updateRepo"></span>
+      <span class="grow"></span><button class="quiet" id="copyRelease">复制发布页链接</button></div>
+  </article>
+  <article class="card">
+    <h2><i data-icon="info"></i>程序信息</h2>
+    <dl>
+      <dt>编码引擎</dt><dd id="abEngine"></dd>
+      <dt>输出格式</dt><dd id="abFormats"></dd>
+      <dt>数据目录</dt><dd id="abDataDir"></dd>
+      <dt>网络使用</dt><dd id="aboutNetwork">本地转换可离线完成。检查和下载更新时会连接 GitHub。</dd>
+      <dt>组件许可</dt><dd>FFmpeg 遵循 LGPL 或 GPL 许可，取决于使用的构建版本。</dd>
+    </dl>
+  </article>
+</section>
+</main>
+<dialog id="details"><div class="bar"><h2 class="grow" id="detailTitle"></h2><button class="icon-btn" id="dismiss" title="关闭"><i data-icon="close"></i></button></div><div id="detailText"></div></dialog>
+<div class="toast-wrap" id="toastWrap" role="status"></div>
+<script src="app.js"></script>
+</body></html>
