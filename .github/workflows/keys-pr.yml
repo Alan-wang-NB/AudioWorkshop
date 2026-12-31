@@ -1,9 +1,9 @@
 name: KGG public key submissions
 
-on: pull_request_target
+on: pull_request
 
 jobs:
   validate-and-merge:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "workflow-start-ok-no-permissions"
+      - run: echo "pull-request-workflow-start-ok"
