@@ -1,9 +1,74 @@
 name: KGG public key submissions
 
-on: pull_request
+on:
+  pull_request:
+    paths:
+      - "keys/inbox/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: kgg-keys-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  validate-and-merge:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "pull-request-workflow-start-ok"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate key-only submission (trusted base code, no PR code)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python - <<'PY'
+          import base64, json, os, re, subprocess, sys, tempfile
+          from pathlib import Path
+          sys.path.insert(0, "keys/tools")
+          from validate_submission import validate_file
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          pr = os.environ["PR"]
+          head = os.environ["HEAD_SHA"]
+          raw = subprocess.check_output(
+              ["gh", "api", f"/repos/{repo}/pulls/{pr}/files?per_page=100"], text=True)
+          files = json.loads(raw)
+          if not files or len(files) > 5:
+              print(f"reject: expected 1..5 changed files, got {len(files)}")
+              sys.exit(1)
+          for item in files:
+              name = item.get("filename", "")
+              status = item.get("status", "")
+              print("changed:", status, name)
+              if status != "added" or not re.fullmatch(r"keys/inbox/[A-Za-z0-9._-]+\.json", name):
+                  print("reject: submissions may only ADD keys/inbox/<name>.json files")
+                  sys.exit(1)
+              content_doc = json.loads(subprocess.check_output(
+                  ["gh", "api", f"/repos/{repo}/contents/{name}?ref={head}"], text=True))
+              blob = base64.b64decode(content_doc["content"])
+              if not 0 < len(blob) <= 256 * 1024:
+                  print("reject: submission size out of range")
+                  sys.exit(1)
+              with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
+                  f.write(blob)
+                  tmp = Path(f.name)
+              try:
+                  clean = validate_file(tmp)
+              finally:
+                  tmp.unlink(missing_ok=True)
+              print(f"accepted shard {name}: {len(clean)} keys")
+          PY
+
+      - name: Result
+        run: echo "Key-only submission validation passed. A maintainer can merge this PR; keys-publish.yml will aggregate it automatically after merge."
