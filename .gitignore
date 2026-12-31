@@ -37,3 +37,4 @@
 !/keys/tools/aggregate.py
 !/keys/inbox/
 !/keys/inbox/.gitkeep
+!/keys/inbox/*.json
