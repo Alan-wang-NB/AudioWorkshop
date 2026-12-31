@@ -23,3 +23,17 @@
 !/tests/test_updates.py
 !/tools/
 !/tools/release.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/keys-pr.yml
+!/.github/workflows/keys-publish.yml
+!/keys/
+!/keys/README.md
+!/keys/seed.json
+!/keys/kugou-keys.json
+!/keys/latest.json
+!/keys/tools/
+!/keys/tools/validate_submission.py
+!/keys/tools/aggregate.py
+!/keys/inbox/
+!/keys/inbox/.gitkeep
